@@ -274,8 +274,12 @@ def get_system_status():
     configured_path = pytesseract.pytesseract.tesseract_cmd
     
     if configured_path:
-        # Check if the path actually exists and is a file
-        tesseract_configured = os.path.exists(configured_path) and os.path.isfile(configured_path)
+        # Check if the path actually exists and is a file, or if it can be found in PATH
+        if os.path.exists(configured_path) and os.path.isfile(configured_path):
+            tesseract_configured = True
+        else:
+            from shutil import which
+            tesseract_configured = which(configured_path) is not None
 
     # Check if EasyOCR package is importable without initialising the model
     try:
@@ -346,7 +350,12 @@ async def set_tesseract_path(tesseract_path: str = Form(default="")):
     if not path:
         raise HTTPException(status_code=400, detail="No path provided.")
 
-    found = os.path.exists(path) and os.path.isfile(path)
+    found = False
+    if os.path.exists(path) and os.path.isfile(path):
+        found = True
+    else:
+        from shutil import which
+        found = which(path) is not None
 
     if found:
         # Persist into pytesseract so subsequent /api/ocr calls use this path
@@ -426,7 +435,13 @@ async def run_ocr_pipeline(
     
     # Check if Tesseract is executable
     current_cmd = pytesseract.pytesseract.tesseract_cmd
-    tesseract_exists = os.path.exists(current_cmd) if current_cmd else False
+    tesseract_exists = False
+    if current_cmd:
+        if os.path.exists(current_cmd) and os.path.isfile(current_cmd):
+            tesseract_exists = True
+        else:
+            from shutil import which
+            tesseract_exists = which(current_cmd) is not None
     
     if tesseract_exists:
         try:
