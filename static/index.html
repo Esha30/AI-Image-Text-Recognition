@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniSight AI — Deep Learning & Computer Vision Suite</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Premium Top Bar -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-brain-circuit brand-pulse-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>OMNISIGHT AI</h1>
+                    <span class="brand-tagline">Deep Learning & Computer Vision Suite</span>
+                </div>
+            </div>
+            
+            <!-- Real-time Status Badges -->
+            <div class="system-status-container">
+                <div class="status-badge" id="badge-tesseract">
+                    <span class="status-indicator-dot negative"></span>
+                    <i class="fa-solid fa-font"></i> OCR: Missing
+                </div>
+                <div class="status-badge" id="badge-easyocr">
+                    <span class="status-indicator-dot negative"></span>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> EasyOCR
+                </div>
+                <div class="status-badge" id="badge-dnn">
+                    <span class="status-indicator-dot positive"></span>
+                    <i class="fa-solid fa-microchip"></i> SSD Model: Ready
+                </div>
+                <div class="status-badge" id="badge-yolo">
+                    <span class="status-indicator-dot negative"></span>
+                    <i class="fa-solid fa-robot"></i> YOLOv8
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Perception Tabs -->
+        <nav class="perception-tabs">
+            <button class="tab-btn active" data-tab="tab-ocr" id="btn-tab-ocr">
+                <i class="fa-solid fa-eye-low-vision"></i>
+                OCR Perception Engine
+            </button>
+            <button class="tab-btn" data-tab="tab-detect" id="btn-tab-detect">
+                <i class="fa-solid fa-shapes"></i>
+                SSD Object Detection
+            </button>
+            <button class="tab-btn" data-tab="tab-settings" id="btn-tab-settings">
+                <i class="fa-solid fa-sliders"></i>
+                Control Panel & Status
+            </button>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            
+            <!-- OCR PANEL -->
+            <section class="tab-panel active" id="tab-ocr">
+                <div class="panel-grid">
+                    
+                    <!-- Sidebar Controls -->
+                    <aside class="sidebar-card card-glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-gears card-icon"></i> Pipeline Parameters</h3>
+                        </div>
+                        <div class="card-body">
+                            
+                            <!-- OCR Config Block -->
+                            <div class="config-group">
+                                <label class="config-label" for="select-psm">Page Segmentation Mode (PSM)</label>
+                                <div class="custom-select-wrapper">
+                                    <select id="select-psm" class="custom-select">
+                                        <option value="3" selected>PSM 3 — Automatic segmentation (Default)</option>
+                                        <option value="6">PSM 6 — Single uniform text block</option>
+                                        <option value="7">PSM 7 — Single uniform text line</option>
+                                        <option value="11">PSM 11 — Sparse text (Receipts, Labels)</option>
+                                    </select>
+                                </div>
+                                <span class="config-help">Teaches the AI how the text is laid out on the page (e.g. as a single block of paragraph, a single line, or columns of details).</span>
+                            </div>
+
+                            <!-- Preprocessing Switches -->
+                            <div class="config-group">
+                                <span class="config-label">Image Preprocessing Pipeline</span>
+                                
+                                <label class="switch-control">
+                                    <input type="checkbox" id="check-grayscale" checked disabled>
+                                    <span class="switch-slider"></span>
+                                    <span class="switch-label">Grayscale (Converts the image to black-and-white to help the AI focus purely on character shapes)</span>
+                                </label>
+
+                                <label class="switch-control">
+                                    <input type="checkbox" id="check-blur" checked>
+                                    <span class="switch-slider"></span>
+                                    <span class="switch-label">Gaussian Blur (Softens rough spots, grain, or textures for clean letter outlines)</span>
+                                </label>
+
+                                <label class="switch-control">
+                                    <input type="checkbox" id="check-threshold" checked>
+                                    <span class="switch-slider"></span>
+                                    <span class="switch-label">Adaptive Binarization (Turns characters into high-contrast pure black and white)</span>
+                                </label>
+                            </div>
+
+                            <!-- Threshold controls -->
+                            <div class="config-group" id="threshold-slider-group">
+                                <div class="switch-control-row">
+                                    <label class="switch-control">
+                                        <input type="checkbox" id="check-otsu" checked>
+                                        <span class="switch-slider"></span>
+                                        <span class="switch-label">Otsu's Auto-Binarization</span>
+                                    </label>
+                                </div>
+                                
+                                <div class="slider-wrapper manual-thresh-only hidden" id="manual-thresh-container">
+                                    <div class="slider-header">
+                                        <span>Manual Threshold Limit</span>
+                                        <span id="thresh-val-display" class="slider-metric">127</span>
+                                    </div>
+                                    <input type="range" id="slider-thresh" min="0" max="255" value="127" class="custom-range">
+                                </div>
+                            </div>
+
+                            <!-- Deskew Switch -->
+                            <div class="config-group">
+                                <label class="switch-control">
+                                    <input type="checkbox" id="check-deskew">
+                                    <span class="switch-slider"></span>
+                                    <span class="switch-label">Deskew (Automatically straightens pages scanned at a tilted angle)</span>
+                                </label>
+                            </div>
+
+                            <!-- Engine Switcher -->
+                            <div class="config-group engine-switcher-group">
+                                <span class="config-label"><i class="fa-solid fa-bolt-lightning"></i>  OCR Engine Selection</span>
+                                <div class="engine-toggle-row" id="ocr-engine-toggle">
+                                    <button class="engine-btn active" data-engine="tesseract" id="ocr-btn-tesseract">
+                                        <i class="fa-solid fa-font"></i> Tesseract
+                                    </button>
+                                    <button class="engine-btn" data-engine="easyocr" id="ocr-btn-easyocr">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> EasyOCR
+                                    </button>
+                                </div>
+                                <span class="config-help">Tesseract is fast and precise for printed text. EasyOCR works well on photos, handwriting, and non-English scripts without any external installation.</span>
+                            </div>
+
+                            <!-- EasyOCR Language Selector (shown only when EasyOCR selected) -->
+                            <div class="config-group hidden" id="easyocr-lang-group">
+                                <label class="config-label" for="select-easyocr-lang">EasyOCR Language(s)</label>
+                                <div class="custom-select-wrapper">
+                                    <select id="select-easyocr-lang" class="custom-select">
+                                        <option value="en">English (en)</option>
+                                        <option value="en,fr">English + French</option>
+                                        <option value="en,de">English + German</option>
+                                        <option value="en,es">English + Spanish</option>
+                                        <option value="en,ar">English + Arabic</option>
+                                        <option value="en,zh">English + Chinese (Simplified)</option>
+                                        <option value="ja">Japanese</option>
+                                        <option value="ko">Korean</option>
+                                    </select>
+                                </div>
+                                <span class="config-help">EasyOCR supports 80+ languages. First request will download the required model weights (~50-100 MB).</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Main Core View -->
+                    <div class="main-stage">
+                        
+                        <!-- File Upload Zone -->
+                        <div class="workspace-card card-glass text-center dropzone-card" id="ocr-dropzone">
+                            <input type="file" id="ocr-file-input" accept="image/*" class="file-hidden">
+                            <div class="dropzone-content">
+                                <div class="dropzone-glow-ring">
+                                    <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                                </div>
+                                <h3>Drag & Drop Visual Matrix</h3>
+                                <p>Supports JPEG, PNG or WebP image payloads. Maximum file size 10MB.</p>
+                                <button class="btn-primary" onclick="document.getElementById('ocr-file-input').click()">
+                                    Browse Files
+                                </button>
+                                <div class="demo-pill-row">
+                                    <span class="demo-tag" onclick="loadDemoImage('ocr', 'invoice')">Demo Invoice</span>
+                                    <span class="demo-tag" onclick="loadDemoImage('ocr', 'tilted')">Demo Skewed Note</span>
+                                    <span class="demo-tag" onclick="loadDemoImage('ocr', 'plate')">Demo License Plate</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Processing Timeline Step Visualizer (Hidden initially) -->
+                        <div class="workspace-card card-glass hidden" id="ocr-pipeline-visualizer">
+                            <div class="card-header justify-between">
+                                <h3><i class="fa-solid fa-diagram-next card-icon"></i> OpenCV Preprocessing Pipeline</h3>
+                                <button class="btn-icon" id="btn-reset-ocr"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            
+                            <!-- Steps Tracker Tabs -->
+                            <div class="pipeline-tracker">
+                                <div class="pipeline-step active" data-step="original">
+                                    <div class="step-circle">1</div>
+                                    <span>Original</span>
+                                </div>
+                                <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+                                <div class="pipeline-step" data-step="grayscale">
+                                    <div class="step-circle">2</div>
+                                    <span>Grayscale</span>
+                                </div>
+                                <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+                                <div class="pipeline-step" data-step="blur">
+                                    <div class="step-circle">3</div>
+                                    <span>Gaussian Blur</span>
+                                </div>
+                                <div class="pipeline-arrow"><i class="fa-solid fa-angle-right"></i></div>
+                                <div class="pipeline-step" data-step="threshold">
+                                    <div class="step-circle">4</div>
+                                    <span>Binarization</span>
+                                </div>
+                                <div class="pipeline-arrow" id="deskew-arrow-icon"><i class="fa-solid fa-angle-right"></i></div>
+                                <div class="pipeline-step" data-step="final" id="deskew-step-tab">
+                                    <div class="step-circle">5</div>
+                                    <span>Deskewed</span>
+                                </div>
+                            </div>
+
+                            <!-- Active Preprocessed Image Display -->
+                            <div class="pipeline-stage-view">
+                                <div class="stage-img-container">
+                                    <img src="" id="pipeline-active-img" alt="Preprocessing stage output">
+                                    <div class="stage-overlay-label" id="pipeline-stage-label">Original Matrix</div>
+                                </div>
+                                <div class="stage-description" id="pipeline-stage-desc">
+                                    Raw RGB values loaded into numerical memory grid.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Extracted Outputs -->
+                        <div class="workspace-card card-glass hidden" id="ocr-output-card">
+                            <div class="card-header justify-between">
+                                <h3><i class="fa-solid fa-terminal card-icon"></i> Extracted Machine Text</h3>
+                                <span class="performance-pill" id="ocr-perf-time"><i class="fa-regular fa-clock"></i> 0.00 ms</span>
+                            </div>
+                            
+                            <div class="output-content-row">
+                                <div class="text-output-wrapper">
+                                    <textarea id="ocr-text-output" readonly class="text-area-glow" placeholder="Recognized characters will appear here..."></textarea>
+                                </div>
+                                
+                                <div class="ocr-metrics-panel">
+                                    <div class="metric-glass-card">
+                                        <span class="metric-label">Words</span>
+                                        <span class="metric-value" id="ocr-word-count">0</span>
+                                    </div>
+                                    <div class="metric-glass-card">
+                                        <span class="metric-label">Characters</span>
+                                        <span class="metric-value" id="ocr-char-count">0</span>
+                                    </div>
+                                    <div class="metric-glass-card">
+                                        <span class="metric-label">Rotated Deskew</span>
+                                        <span class="metric-value" id="ocr-deskew-metric">0.0°</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="output-actions">
+                                <button class="btn-secondary" id="btn-copy-text">
+                                    <i class="fa-regular fa-copy"></i> Copy Text
+                                </button>
+                                <button class="btn-secondary" id="btn-download-text">
+                                    <i class="fa-solid fa-file-arrow-down"></i> Save As .txt
+                                </button>
+                                
+                                <!-- Premium Narration Block -->
+                                <div class="narration-container">
+                                    <button class="btn-accent" id="btn-speak-text">
+                                        <i class="fa-solid fa-volume-high"></i> Narrate
+                                    </button>
+                                    <div class="voice-selector-wrapper">
+                                        <select id="select-voices" class="custom-select voice-select"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- OBJECT DETECTION PANEL -->
+            <section class="tab-panel" id="tab-detect">
+                <div class="panel-grid">
+                    
+                    <!-- Sidebar Controls -->
+                    <aside class="sidebar-card card-glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-microchip card-icon"></i> SSD Neural Net Settings</h3>
+                        </div>
+                        <div class="card-body">
+                            
+                            <!-- Slider for Confidence -->
+                            <div class="config-group">
+                                <div class="slider-header">
+                                    <label class="config-label" for="slider-confidence">Confidence Threshold</label>
+                                    <span id="confidence-val-display" class="slider-metric font-bold text-accent">80%</span>
+                                </div>
+                                <input type="range" id="slider-confidence" min="10" max="100" value="80" class="custom-range range-accent">
+                                <span class="config-help">Sets the minimum certainty level for the AI. If the AI is at least X% sure it sees a specific object (like a car or a person), it draws a glowing box around it.</span>
+                            </div>
+
+                            <!-- Class list tags visualization -->
+                            <div class="config-group">
+                                <span class="config-label">Neural Classifier Classes</span>
+                                <div class="class-tags-grid" id="class-tags-container">
+                                    <span class="class-tag active">Person</span>
+                                    <span class="class-tag active">Car</span>
+                                    <span class="class-tag active">Dog</span>
+                                    <span class="class-tag active">Bottle</span>
+                                    <span class="class-tag active">Cat</span>
+                                    <span class="class-tag active">Chair</span>
+                                    <span class="class-tag active">Bicycle</span>
+                                    <span class="class-tag active">Motorbike</span>
+                                    <span class="class-tag active">Diningtable</span>
+                                    <span class="class-tag active">Pottedplant</span>
+                                </div>
+                                <span class="config-help" id="detect-classes-help">MobileNet-SSD supports 21 distinct pre-trained classes.</span>
+                            </div>
+
+                            <!-- Detection Engine Switcher -->
+                            <div class="config-group engine-switcher-group">
+                                <span class="config-label"><i class="fa-solid fa-bolt-lightning"></i>  Detection Engine</span>
+                                <div class="engine-toggle-row" id="detect-engine-toggle">
+                                    <button class="engine-btn engine-btn-accent active" data-engine="mobilenet" id="detect-btn-mobilenet">
+                                        <i class="fa-solid fa-microchip"></i> MobileNet-SSD
+                                    </button>
+                                    <button class="engine-btn engine-btn-accent" data-engine="yolov8" id="detect-btn-yolo">
+                                        <i class="fa-solid fa-robot"></i> YOLOv8
+                                    </button>
+                                </div>
+                                <span class="config-help">MobileNet-SSD is lightweight (21 classes). YOLOv8 is state-of-the-art (80 COCO classes), downloads ~6 MB weights on first use.</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Main Core View -->
+                    <div class="main-stage">
+                        
+                        <!-- File Upload Zone -->
+                        <div class="workspace-card card-glass text-center dropzone-card" id="detect-dropzone">
+                            <input type="file" id="detect-file-input" accept="image/*" class="file-hidden">
+                            <div class="dropzone-content">
+                                <div class="dropzone-glow-ring accent-ring">
+                                    <i class="fa-solid fa-expand cloud-icon"></i>
+                                </div>
+                                <h3>Load Visual Framework</h3>
+                                <p>Upload images containing objects like persons, vehicles, domestic pets or furniture.</p>
+                                <button class="btn-accent" onclick="document.getElementById('detect-file-input').click()">
+                                    Browse Images
+                                </button>
+                                <div class="demo-pill-row">
+                                    <span class="demo-tag accent-tag" onclick="loadDemoImage('detect', 'street')">Street View</span>
+                                    <span class="demo-tag accent-tag" onclick="loadDemoImage('detect', 'workspace')">Workspace Desk</span>
+                                    <span class="demo-tag accent-tag" onclick="loadDemoImage('detect', 'animals')">Pets</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vision Dashboard outputs -->
+                        <div class="workspace-card card-glass hidden" id="detect-workspace-card">
+                            <div class="card-header justify-between">
+                                <h3><i class="fa-solid fa-camera-retro card-icon"></i> Spatial Recognition Canvas</h3>
+                                <button class="btn-icon" id="btn-reset-detect"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            
+                            <div class="image-comparison-grid">
+                                <div class="canvas-panel">
+                                    <div class="canvas-label">Input Frame</div>
+                                    <div class="preview-frame-wrapper">
+                                        <img src="" id="detect-input-preview" alt="Input source frame">
+                                    </div>
+                                </div>
+                                <div class="canvas-panel">
+                                    <div class="canvas-label">Deep Learning Output (DNN)</div>
+                                    <div class="preview-frame-wrapper annotated-wrapper">
+                                        <img src="" id="detect-output-preview" alt="Inference marked frame">
+                                        <div class="inference-speed-overlay" id="detect-perf-time">Inference: 0.00 ms</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detected Entities Panel -->
+                        <div class="workspace-card card-glass hidden" id="detect-entities-card">
+                            <div class="card-header justify-between">
+                                <h3><i class="fa-solid fa-table-list card-icon"></i> Classified Object Metrics</h3>
+                                <span class="performance-pill accent-pill" id="detect-count-pill">0 Entities Found</span>
+                            </div>
+                            
+                            <div class="detection-metrics-row">
+                                <div class="entities-table-wrapper">
+                                    <table class="entities-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Entity Class</th>
+                                                <th>Match Confidence</th>
+                                                <th>Spatial Coordinates (Bounding Box)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="detect-results-table">
+                                            <!-- Bounding Box details will be rendered here dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="output-actions">
+                                <a id="btn-download-frame" href="#" download="omnisight_detected.jpg" class="btn-accent-anchor">
+                                    <i class="fa-solid fa-download"></i> Save Classified Bounding Frame
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONTROL PANEL & SYSTEM STATE -->
+            <section class="tab-panel" id="tab-settings">
+                <div class="settings-grid">
+                    
+                    <!-- Vision Engine Configuration -->
+                    <div class="workspace-card card-glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-font-awesome card-icon"></i> Tesseract OCR Engine Settings</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="settings-intro">
+                                Configure the system paths for Google's Tesseract binary wrapper.
+                            </p>
+                            
+                            <div class="config-group">
+                                <label class="config-label" for="input-tesseract-path">tesseract.exe System File Path</label>
+                                <div class="input-with-action">
+                                    <input type="text" id="input-tesseract-path" class="custom-input" placeholder="C:\Program Files\Tesseract-OCR\tesseract.exe">
+                                    <button class="btn-secondary" id="btn-save-tesseract">Apply Path</button>
+                                </div>
+                                <span class="config-help">Must point directly to your local compiled tesseract.exe binary. Click "Apply Path" to verify and save.</span>
+                            </div>
+
+                            <div class="tesseract-installer-instructions card-glass-dark">
+                                <h4><i class="fa-solid fa-circle-info text-accent"></i> Windows Installation Steps:</h4>
+                                <ol>
+                                    <li>Download Windows installer from the official compiler hub: <a href="https://github.com/UB-Mannheim/tesseract/wiki" target="_blank" class="accent-link">UB-Mannheim Wiki <i class="fa-solid fa-square-arrow-up-right"></i></a></li>
+                                    <li>Install the program (e.g. into standard <code>C:\Program Files\Tesseract-OCR\</code>).</li>
+                                    <li>Ensure path is properly mapped above. The app checks standard directories automatically on startup.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Neural Weights Installer -->
+                    <div class="workspace-card card-glass">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-network-wired card-icon"></i> MobileNet-SSD Weights Manager</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="settings-intro">
+                                The Object Detection module uses the Caffe framework powered by MobileNet-SSD. To run predictions, the neural architecture definition and pre-trained weights must reside locally in the project root.
+                            </p>
+                            
+                            <div class="model-status-grid">
+                                <div class="model-file-card card-glass-dark" id="file-card-prototxt">
+                                    <div class="file-card-header">
+                                        <span>deploy.prototxt</span>
+                                        <span class="file-badge badge-missing" id="status-prototxt">Missing</span>
+                                    </div>
+                                    <span class="file-card-desc">Caffe model layer configuration.</span>
+                                </div>
+                                <div class="model-file-card card-glass-dark" id="file-card-caffemodel">
+                                    <div class="file-card-header">
+                                        <span>mobilenet_iter_73000.caffemodel</span>
+                                        <span class="file-badge badge-missing" id="status-caffemodel">Missing</span>
+                                    </div>
+                                    <span class="file-card-desc">Trained CNN feature maps and weights (approx. 22MB).</span>
+                                </div>
+                            </div>
+
+                            <!-- Install Downloader wrapper -->
+                            <div class="installer-action-panel text-center">
+                                <div class="downloader-progress-container hidden" id="download-progress-box">
+                                    <div class="progress-bar-label-row">
+                                        <span id="download-state-label">Fetching model layers...</span>
+                                        <span id="download-percent-label" class="font-bold text-accent">0%</span>
+                                    </div>
+                                    <div class="progress-bar-track">
+                                        <div class="progress-bar-fill" id="download-progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <button class="btn-primary btn-large glow-btn" id="btn-download-models">
+                                    <i class="fa-solid fa-cloud-arrow-down"></i> Auto-Install Pretrained Models
+                                </button>
+                                <span class="config-help mt-2 block">Fetches authentic weights from the official repository via high-speed CDN.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Premium Footer -->
+        <footer class="app-footer text-center">
+            <p>Designed and Built under the OmniSight AI Vision Specification. Powered by OpenCV & Deep Learning Neural Networks.</p>
+        </footer>
+    </div>
+
+    <!-- Page Loading Indicator -->
+    <div class="fullscreen-loader-overlay hidden" id="app-loading-overlay">
+        <div class="loader-content">
+            <div class="spinner-glow-ring"></div>
+            <p id="app-loading-text">Processing Perception Matrices...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
